@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ялгах эгшгийн дүрэм - Интерактив унших дасгал</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh;
+        }
+        .story-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .story-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .highlight-word {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-weight: 800;
+            border-bottom: 2px solid #eab308;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8 text-slate-800">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Толгой хэсэг -->
+        <header class="bg-white/95 backdrop-blur rounded-3xl p-5 sm:p-6 shadow-md mb-6 flex flex-col sm:flex-row justify-between items-center gap-4 border-b-4 border-emerald-400">
+            <div class="text-center sm:text-left">
+                <h1 class="text-2xl sm:text-3xl font-black text-emerald-700 flex items-center justify-center sm:justify-start gap-2">
+                    <span>📝</span> Ялгах эгшгийн дасгал
+                </h1>
+                <p class="text-slate-500 font-semibold text-sm sm:text-base mt-1">
+                    Уншаад ойлгох + Монгол хэлний дүрмийн интерактив эх
+                </p>
+            </div>
+            
+            <!-- Нийт од -->
+            <div class="flex items-center gap-3 bg-amber-100 border-2 border-amber-300 px-5 py-2.5 rounded-2xl shadow-inner">
+                <span class="text-2xl">⭐</span>
+                <div>
+                    <div class="text-xs font-bold text-amber-800 uppercase tracking-wide">Цуглуулсан од</div>
+                    <div id="total-stars" class="text-xl font-black text-amber-600 leading-none">0 / 4</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Эх сонгох цэс -->
+        <main id="menu-screen" class="animate-pop">
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 mb-5 flex items-start gap-3">
+                <span class="text-2xl">💡</span>
+                <p class="text-sm sm:text-base text-emerald-900 font-semibold">
+                    <strong>Санамж:</strong> Эх доторх <span class="highlight-word">шар өнгөөр</span> тодруулсан үгсийг анхааралтай ажиглаарай. 
+                    Асуултууд нь эхийн утга болон <strong>ялгах эгшиг (балархай эгшиг)</strong>-ийн дүрэмтэй холбоотой байна.
+                </p>
+            </div>
+
+            <h2 class="text-xl font-extrabold text-slate-700 mb-4 px-1">Эхээ сонгоорой:</h2>
+            <div id="stories-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- JavaScript-ээр картнууд үүснэ -->
+            </div>
+        </main>
+
+        <!-- Эх унших болон асуулт хариулах дэлгэц -->
+        <section id="reader-screen" class="hidden animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="showMenu()" class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-bold px-4 py-2 rounded-xl shadow-sm border border-slate-200 transition">
+                    <span>⬅️</span> Буцах
+                </button>
+                <button onclick="toggleRuleHint()" class="inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-2 rounded-xl border border-amber-300 transition text-sm">
+                    <span>📖</span> Дүрэм сануулах
+                </button>
+            </div>
+
+            <!-- Дүрмийн санамж (хураагдаж, дэлгэгдэнэ) -->
+            <div id="rule-hint-box" class="hidden mb-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 animate-pop">
+                <h4 class="font-extrabold text-amber-800 mb-1 flex items-center gap-1">
+                    <span>✨</span> Ялгах эгшгийн дүрэм (товч):
+                </h4>
+                <p id="rule-hint-text" class="text-sm sm:text-base text-amber-900 font-medium"></p>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-lg overflow-hidden border-2 border-emerald-100">
+                <!-- Гарчиг -->
+                <div class="bg-gradient-to-r from-emerald-500 to-teal-500 p-6 text-white flex items-center gap-4">
+                    <span id="story-emoji" class="text-4xl sm:text-5xl bg-white/20 p-3 rounded-2xl">🐎</span>
+                    <div>
+                        <div id="story-badge" class="text-xs font-bold uppercase tracking-wider bg-white/25 inline-block px-2.5 py-0.5 rounded-full mb-1">1-р эх</div>
+                        <h2 id="story-title" class="text-2xl sm:text-3xl font-black">Малын бэлчээр</h2>
+                    </div>
+                </div>
+
+                <!-- Эхийн текст -->
+                <div class="p-6 sm:p-8 bg-slate-50/70 border-b-2 border-dashed border-emerald-200">
+                    <p id="story-text" class="text-lg sm:text-2xl leading-relaxed sm:leading-loose font-semibold text-slate-700">
+                        <!-- Эхийн агуулга энд орно -->
+                    </p>
+                </div>
+
+                <!-- Асуултын хэсэг -->
+                <div class="p-6 sm:p-8">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                        <h3 class="text-lg font-extrabold text-emerald-700 flex items-center gap-2">
+                            <span>🤔</span> Асуултад хариулна уу:
+                        </h3>
+                        <span id="question-progress" class="text-sm font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">1 / 4</span>
+                    </div>
+
+                    <!-- Асуултын дугаартай товчнууд -->
+                    <div id="question-tabs" class="flex flex-wrap gap-2 mb-4"></div>
+
+                    <div id="question-container" class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div class="mb-2">
+                            <span id="question-type-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">Дүрмийн асуулт</span>
+                        </div>
+                        <p id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 mb-4"></p>
+                        <div id="options-list" class="grid grid-cols-1 gap-3">
+                            <!-- Сонголтууд энд орно -->
+                        </div>
+                        
+                        <!-- Санал хүсэлт -->
+                        <div id="feedback-box" class="hidden mt-4 p-4 rounded-xl font-bold text-center text-base sm:text-lg"></div>
+                        
+                        <!-- Дараагийн асуулт -->
+                        <div class="mt-5 flex justify-end">
+                            <button id="next-btn" onclick="nextQuestion()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2">
+                                Дараагийнх <span>➡️</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Баярын дэлгэц -->
+        <section id="result-screen" class="hidden animate-pop bg-white rounded-3xl p-8 text-center shadow-xl border-4 border-amber-300 max-w-lg mx-auto">
+            <div id="result-emoji" class="text-7xl mb-4">🎉</div>
+            <h2 class="text-3xl font-black text-emerald-700 mb-2">Баяр хүргэе!</h2>
+            <p id="result-message" class="text-lg text-slate-600 font-semibold mb-6"></p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartCurrentStory()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold px-6 py-3 rounded-xl shadow transition">
+                    🔄 Дахин хийх
+                </button>
+                <button onclick="showMenu()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                    📚 Өөр эх сонгох
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Ялгах эгшгийн дүрэм (на, нэ, но, нө, га, го) шингэсэн 4 интерактив эх
+        const stories = [
+            {
+                id: 1,
+                title: "Хөдөөний өглөө",
+                emoji: "🐎",
+                subtitle: "Үгийн дунд ба төгсгөлд орсон на, га, го",
+                ruleHint: "Үгийн дунд болон төгсгөлд орсон <b>на, нэ, но, нө, га, го</b> үеийн эгшиг нь хэлний үзүүрийн <b>н</b>, хэлний угийн <b>г</b>-г ялгаж бичих <b>ялгах эгшиг</b> юм. Жишээ нь: <b>унага</b>, <b>хана</b>, <b>нуга</b>, <b>тогоо</b>.",
+                text: "Өглөө эрт нар мандахад гэрийн <span class='highlight-word'>хана</span> дулаахан гэрэлд автлаа. Ээж зуухан дээр <span class='highlight-word'>тогоо</span> тавьж цай чанана. Би гадаа гарч, ногоон <span class='highlight-word'>нуга</span> руу хараад жижигхэн <span class='highlight-word'>унага</span> давхиж байхыг үзээд их баярлалаа.",
+                questions: [
+                    {
+                        type: "Утга ойлгох",
+                        q: "Хүүхэд гадаа гараад хаана юу харсан бэ?",
+                        options: ["Ойн гүнд баавгай харсан", "Ногоон нугад давхиж буй унага харсан", "Голын эрэг дээр шувуу харсан"],
+                        answer: 1,
+                        explain: "Эхэд 'ногоон нуга руу хараад жижигхэн унага давхиж байхыг үзээд' гэж бичсэн байна."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "'унага' гэдэг үгэнд ямар ялгах эгшигтэй үеүд орсон бэ?",
+                        options: ["-на-, -га", "-нэ-, -гэ", "-но-, -го"],
+                        answer: 0,
+                        explain: "'у-на-га' гэсэн үгийн дунд '-на-', төгсгөлд '-га' ялгах эгшигтэй үе орсон байна."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "Эхэд орсон 'хана' болон 'нуга' үгсийг хэрхэн зөв бичсэн бэ?",
+                        options: ["хан, нуг", "хана, нуга", "ханэ, нуго"],
+                        answer: 1,
+                        explain: "Төгсгөлийн 'на', 'га' нь ялгах эгшигтэй тул гээлгүй 'хана', 'нуга' гэж бичнэ."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "'тогоо' гэдэг үгийн төгсгөлд яагаад 'го' үеийн урт эгшиг (ого/огоо) бичигдсэн бэ?",
+                        options: ["Зүгээр л урт бичсэн", "Ялгах эгшигтэй 'го' үе орсон тул", "Олон тоо заасан тул"],
+                        answer: 1,
+                        explain: "'тогоо' нь хэлний угийн 'г'-г ялгаж дуудах 'го' үетэй үг юм."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Алтан намар",
+                emoji: "🍂",
+                subtitle: "Ялгах эгшигтэй га, на, го, но",
+                ruleHint: "Үгийн төгсгөлд орсон <b>га, го, на, но</b> үеийн эгшгийг гээвэл үгийн утга өөрчлөгддөг. Жишээ нь: <b>буга</b> (буг биш), <b>арга</b> (арг биш), <b>бага</b> (баг биш), <b>оно</b> (он биш).",
+                text: "Алтан намар болж, сэрүүн салхи үлээжээ. Ойн цоорхойд нэгэн <span class='highlight-word'>буга</span> зогсоно. Амьтдыг хамгаалах сайн <span class='highlight-word'>арга</span> хайсан <span class='highlight-word'>бага</span> ангийн сурагчид багштайгаа хамт ойн захад модоо арчиллаа. Энэ нь байгальд их тустай <span class='highlight-word'>оно</span>сон ажил боллоо.",
+                questions: [
+                    {
+                        type: "Утга ойлгох",
+                        q: "Бага ангийн сурагчид багштайгаа хамт юу хийсэн бэ?",
+                        options: ["Ойд зугаалж тоглосон", "Ойн захад модоо арчилсан", "Цэцэг түүж авсан"],
+                        answer: 1,
+                        explain: "Эхэд 'багштайгаа хамт ойн захад модоо арчиллаа' гэж бичсэн байна."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "'буга' (амьтан) болон 'буг' хоёрыг юугаар ялгаж бичиж байна вэ?",
+                        options: ["'га' үеийн 'а' ялгах эгшгээр", "Хатуугийн тэмдгээр", "Зөөлний тэмдгээр"],
+                        answer: 0,
+                        explain: "Төгсгөлийн 'а' ялгах эгшиг нь 'буга' (амьтан), 'буг' (муу сүнс) хоёрыг утгаар нь ялгана."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "'бага ангийн сурагчид' гэсэн холбоо үгийн 'бага' нь яагаад 'а' эгшигтэй вэ?",
+                        options: ["Бүлэг гэсэн утгатай учраас", "Хэмжээ, нас заасан утгыг ялгах 'га' үе учраас", "Эм үг учраас"],
+                        answer: 1,
+                        explain: "'бага' (жижиг, нас бага) болон 'баг' (хүмүүсийн бүлэг) хоёрыг 'га' үеийн эгшгээр ялгана."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "Доорх үгсээс аль нь 'на, га' ялгах эгшигтэй зөв бичигдсэн үг вэ?",
+                        options: ["арг, баг", "арга, бага", "аргэ, багэ"],
+                        answer: 1,
+                        explain: "Ялгах эгшигтэй 'га' үе орсон тул 'арга', 'бага' гэж зөв бичнэ."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Шөнийн тэнгэр",
+                emoji: "🌙",
+                subtitle: "Үгийн дунд ба төгсгөлд орсон нэ, нө, но, на",
+                ruleHint: "Эм үгэнд <b>нэ, нө</b>, эр үгэнд <b>на, но</b> үеүд ялгах эгшиг болж ордог. Жишээ нь: <b>шөнө</b>, <b>үнэ</b>, <b>өнө</b>, <b>тоно</b>, <b>сана</b>.",
+                text: "Нам гүм <span class='highlight-word'>шөнө</span> болж, тэнгэрт олон од гялалзана. Би орондоо хэвтээд өдрийн сайхан дурсамжаа <span class='highlight-word'>сана</span>н инээмсэглэлээ. Ээж минь над дээр ирээд <span class='highlight-word'>үнэ</span>нч, сайн хүн болж өсөхийг ерөөн духан дээр үнслээ. Би энэ бүхнийг <span class='highlight-word'>өнө</span> удаан санаж явна.",
+                questions: [
+                    {
+                        type: "Утга ойлгох",
+                        q: "Ээж нь хүүхдэдээ юу гэж ерөөсөн бэ?",
+                        options: ["Сайн унтаж амрахыг", "Үнэнч, сайн хүн болж өсөхийг", "Хичээлээ хурдан хийхийг"],
+                        answer: 1,
+                        explain: "Эхэд 'үнэнч, сайн хүн болж өсөхийг ерөөн' гэж бичсэн байна."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "'шөнө' гэдэг үгэнд ямар ялгах эгшигтэй үе орсон бэ?",
+                        options: ["-на", "-но", "-нө"],
+                        answer: 2,
+                        explain: "Эм үг тул төгсгөлд нь '-нө' ялгах эгшигтэй үе бичнэ."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "Эхэд орсон 'үнэнч' үгийн эхлэл болон дунд хэсэгт ямар ялгах эгшигтэй үе байна вэ?",
+                        options: ["-нэ-", "-на-", "-го-"],
+                        answer: 0,
+                        explain: "'ү-нэ-нч' гэсэн үгийн дунд '-нэ-' ялгах эгшигтэй үе орсон байна."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "Доорх үгсээс эм үгийн 'нэ, нө' ялгах эгшигтэй үгсийг олоорой.",
+                        options: ["шөнө, үнэ", "арга, буга", "тогоо, нуга"],
+                        answer: 0,
+                        explain: "'шөнө' (-нө), 'үнэ' (-нэ) нь эм үгийн ялгах эгшигтэй үгс юм."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Ээжийн торгон дээл",
+                emoji: "👘",
+                subtitle: "Ялгах эгшигтэй го, га, но, на",
+                ruleHint: "Үгийн дунд ба төгсгөлд орсон <b>го, га, но, на</b> үеийн эгшиг нь үгийг зөв дуудах, утга ялгахад тусална. Жишээ нь: <b>торго</b> (торг биш), <b>олго</b>, <b>туна</b>, <b>хоно</b>.",
+                text: "Баяраар ээж минь гоё <span class='highlight-word'>торго</span>н дээлээ өмслөө. Бид эмээгийндээ зочлон очиж, амттай бууз идээд нэг шөнө <span class='highlight-word'>хоно</span>лоо. Эмээ надад шагнал <span class='highlight-word'>олго</span>х мэт шинэ ном бэлэглэв. Өглөө нь гадаа цэнгэг агаар <span class='highlight-word'>туна</span>ж, үнэхээр сайхан өдөр эхэлсэн юм.",
+                questions: [
+                    {
+                        type: "Утга ойлгох",
+                        q: "Эмээ нь хүүхдэд юу бэлэглэсэн бэ?",
+                        options: ["Шинэ тоглоом", "Шинэ ном", "Амттай чихэр"],
+                        answer: 1,
+                        explain: "Эхэд 'эмээ надад ... шинэ ном бэлэглэв' гэж бичсэн байна."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "'торго' гэдэг үгийг 'торг' гэж бичиж болохгүйгийн шалтгаан юу вэ?",
+                        options: ["Учир нь төгсгөлд нь 'го' ялгах эгшиг бичдэг", "Хэтэрхий богинохон болох учраас", "Үгийн эхэнд орсон учраас"],
+                        answer: 0,
+                        explain: "'торго' нь 'го' ялгах эгшигтэй тул ард нь заавал 'о' эгшиг бичнэ."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "Эхэд орсон 'хонолоо' үгийн үндэс болох 'хоно' нь ямар ялгах эгшигтэй үеэр төгссөн бэ?",
+                        options: ["-на", "-нэ", "-но"],
+                        answer: 2,
+                        explain: "'хо-но' нь '-но' ялгах эгшигтэй үеэр төгссөн үг юм."
+                    },
+                    {
+                        type: "Дүрмийн асуулт",
+                        q: "Дараах үгсээс аль нь '-го' ялгах эгшигтэй үг вэ?",
+                        options: ["олго, торго", "үнэ, шөнө", "хана, сана"],
+                        answer: 0,
+                        explain: "'олго' болон 'торго' нь '-го' ялгах эгшигтэй үгс юм."
+                    }
+                ]
+            }
+        ];
+
+        let completedStories = new Set();
+        let currentStory = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        // Цэсийг зурах
+        function renderMenu() {
+            const grid = document.getElementById('stories-grid');
+            grid.innerHTML = '';
+
+            stories.forEach(story => {
+                const isDone = completedStories.has(story.id);
+                const card = document.createElement('button');
+                card.className = `story-card text-left bg-white p-5 rounded-3xl shadow-md border-2 ${isDone ? 'border-emerald-400 bg-emerald-50/40' : 'border-transparent hover:border-emerald-300'} flex items-center gap-4 relative overflow-hidden`;
+                card.onclick = () => startStory(story.id);
+
+                card.innerHTML = `
+                    ${isDone ? '<div class="absolute top-3 right-3 text-xl" title="Дуусгасан">⭐</div>' : ''}
+                    <div class="text-5xl bg-emerald-50 p-3 rounded-2xl shrink-0">${story.emoji}</div>
+                    <div>
+                        <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full inline-block mb-1">${story.id}-р эх</span>
+                        <h3 class="text-lg font-black text-slate-800 leading-tight">${story.title}</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-1">${story.subtitle}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('total-stars').textContent = `${completedStories.size} / ${stories.length}`;
+        }
+
+        function showMenu() {
+            document.getElementById('menu-screen').classList.remove('hidden');
+            document.getElementById('reader-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            renderMenu();
+        }
+
+        function toggleRuleHint() {
+            const box = document.getElementById('rule-hint-box');
+            box.classList.toggle('hidden');
+        }
+
+        function startStory(storyId) {
+            currentStory = stories.find(s => s.id === storyId);
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentStory.questions.length).fill(null);
+
+            document.getElementById('story-emoji').textContent = currentStory.emoji;
+            document.getElementById('story-badge').textContent = `${currentStory.id}-р эх • ${currentStory.subtitle}`;
+            document.getElementById('story-title').textContent = currentStory.title;
+            document.getElementById('story-text').innerHTML = currentStory.text;
+            document.getElementById('rule-hint-text').innerHTML = currentStory.ruleHint;
+            document.getElementById('rule-hint-box').classList.add('hidden');
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('reader-screen').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        function renderQuestionTabs() {
+            const tabs = document.getElementById('question-tabs');
+            tabs.innerHTML = '';
+
+            currentStory.questions.forEach((q, idx) => {
+                const tab = document.createElement('button');
+                const isActive = idx === currentQuestionIndex;
+                const ans = userAnswers[idx];
+
+                let styleClass = 'bg-white border-slate-200 text-slate-600 hover:border-emerald-300';
+                if (ans !== null) {
+                    styleClass = (ans === q.answer)
+                        ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                        : 'bg-rose-100 border-rose-400 text-rose-800';
+                }
+                if (isActive) {
+                    styleClass += ' ring-2 ring-emerald-500 border-emerald-500 font-black';
+                }
+
+                tab.className = `px-3.5 py-1.5 rounded-xl border-2 text-sm font-bold transition ${styleClass}`;
+                tab.textContent = `${idx + 1}-р асуулт`;
+                tab.onclick = () => {
+                    currentQuestionIndex = idx;
+                    renderQuestion();
+                };
+                tabs.appendChild(tab);
+            });
+        }
+
+        function renderQuestion() {
+            renderQuestionTabs();
+            const qObj = currentStory.questions[currentQuestionIndex];
+            const selectedAns = userAnswers[currentQuestionIndex];
+
+            document.getElementById('question-progress').textContent = `${currentQuestionIndex + 1} / ${currentStory.questions.length}`;
+            document.getElementById('question-text').textContent = qObj.q;
+
+            const badge = document.getElementById('question-type-badge');
+            badge.textContent = qObj.type;
+            badge.className = qObj.type === 'Дүрмийн асуулт'
+                ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700'
+                : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-700';
+
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+
+            qObj.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 font-bold text-slate-700 text-base sm:text-lg flex items-center gap-3';
+
+                if (selectedAns !== null) {
+                    btn.disabled = true;
+                    if (index === selectedAns && selectedAns === qObj.answer) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-800');
+                    } else if (index === selectedAns && selectedAns !== qObj.answer) {
+                        btn.classList.add('border-rose-400', 'bg-rose-100', 'text-rose-800');
+                    } else if (index === qObj.answer) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                    }
+                } else {
+                    btn.onclick = () => checkAnswer(index, btn);
+                }
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-black text-sm shrink-0">${['А', 'Б', 'В'][index]}</span>
+                    <span>${optText}</span>
+                `;
+                optionsList.appendChild(btn);
+            });
+
+            const feedback = document.getElementById('feedback-box');
+            if (selectedAns !== null) {
+                const isCorrect = selectedAns === qObj.answer;
+                feedback.innerHTML = isCorrect
+                    ? `🎉 Зөв байна! <div class="text-sm font-semibold mt-1">${qObj.explain}</div>`
+                    : `💡 Буруу байна. <div class="text-sm font-semibold mt-1">${qObj.explain}</div>`;
+                feedback.className = `mt-4 p-4 rounded-xl font-bold text-center text-base sm:text-lg ${isCorrect ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}`;
+            } else {
+                feedback.className = 'hidden mt-4 p-4 rounded-xl font-bold text-center text-base sm:text-lg';
+            }
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.innerHTML = currentQuestionIndex === currentStory.questions.length - 1
+                ? 'Дүнгээ харах <span>🏆</span>'
+                : 'Дараагийнх <span>➡️</span>';
+        }
+
+        function checkAnswer(selectedIndex, clickedBtn) {
+            if (userAnswers[currentQuestionIndex] !== null) return;
+            userAnswers[currentQuestionIndex] = selectedIndex;
+
+            const qObj = currentStory.questions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('#options-list button');
+            const feedback = document.getElementById('feedback-box');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === qObj.answer) {
+                clickedBtn.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-800');
+                feedback.innerHTML = `🎉 Зөв байна! <div class="text-sm font-semibold mt-1">${qObj.explain}</div>`;
+                feedback.className = 'mt-4 p-4 rounded-xl font-bold text-center text-base sm:text-lg bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop';
+            } else {
+                clickedBtn.classList.add('border-rose-400', 'bg-rose-100', 'text-rose-800');
+                buttons[qObj.answer].classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                feedback.innerHTML = `💡 Буруу байна. <div class="text-sm font-semibold mt-1">${qObj.explain}</div>`;
+                feedback.className = 'mt-4 p-4 rounded-xl font-bold text-center text-base sm:text-lg bg-rose-100 text-rose-800 border border-rose-300 animate-pop';
+            }
+
+            renderQuestionTabs();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentStory.questions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('reader-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const total = currentStory.questions.length;
+            const correctCount = currentStory.questions.reduce((sum, q, idx) => sum + (userAnswers[idx] === q.answer ? 1 : 0), 0);
+            const emojiEl = document.getElementById('result-emoji');
+            const msgEl = document.getElementById('result-message');
+
+            if (correctCount === total) {
+                completedStories.add(currentStory.id);
+                emojiEl.textContent = '🌟';
+                msgEl.textContent = `Гайхалтай! Чи "${currentStory.title}" эхийн бүх ${total} асуултад зөв хариулж ОД авлаа!`;
+            } else {
+                emojiEl.textContent = '👏';
+                msgEl.textContent = `Чи ${total} асуултаас ${correctCount}-д нь зөв хариуллаа. Дахин хийж бүгдийг зөв хариулаарай!`;
+            }
+        }
+
+        function restartCurrentStory() {
+            startStory(currentStory.id);
+        }
+
+        window.onload = renderMenu;
+    </script>
+</body>
+</html>
